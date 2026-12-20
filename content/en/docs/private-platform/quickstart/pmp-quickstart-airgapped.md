@@ -31,7 +31,7 @@ The installer uses the tools from the bundle, including *kubectl*, so the instal
 
 To perform an air-gapped installation with the release bundle, perform the following steps:
 
-1. Download the release bundle for your operating system from the [Private Mendix Platform Download Portal](/private-mendix-platform/download-portal/), and unzip it to a local folder.
+1. In the [Private Mendix Platform Download Portal](/private-mendix-platform/download-portal/), open the details of the release version. Download the release bundle for your operating system (*pmp-x.x.x-os-amd64.zip*, where `x.x.x` is the version number), and unzip it to a local folder. The main download button of the version gives the installer zip file, not the bundle.
 2. In the unzipped folder, verify the files by running the following command: `sha256sum -c SHA256SUMS`
 3. On a host that can connect to both the Mendix registry and your own registry, sign in to both registries by using `docker login`.
 4. Copy the images of the release into your registry by running the following command from the unzipped folder:
