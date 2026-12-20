@@ -1,5 +1,5 @@
 ---
-title: "Install Private Mendix Platform 2.8.0 for Air-Gapped Environments"
+title: "Install Private Mendix Platform for Air-Gapped Environments"
 linktitle: "Air-Gapped Installation"
 url: /private-mendix-platform/air-gapped-installation/
 description: "Documents the installation process for Private Mendix Platform for air-gapped environments."
@@ -13,7 +13,45 @@ This document describes how you can migrate artifacts (images and charts), in or
 * [Install Private Mendix Platform in GUI Mode](/private-mendix-platform/interactive-installation/)
 * [Install Private Mendix Platform with Helmfile](/private-mendix-platform/helmfile-installation/)
 
-## Image Migration for Private Mendix Platform 
+For Private Mendix Platform 2.9.0 and newer, use the release bundle, as described in [Air-Gapped Installation with the Release Bundle](#release-bundle). For version 2.8.x and older, see [Image Migration for Private Mendix Platform 2.8 and Older](#image-migration-28).
+
+## Air-Gapped Installation with the Release Bundle (Version 2.9.0 and Newer) {#release-bundle}
+
+Starting with version 2.9.0, each release is available as one release bundle per operating system, named *pmp-x.x.x-os-amd64.zip*, where `x.x.x` is the version number and `os` is `linux`, `darwin` (macOS), or `windows`. The release bundle contains the following files:
+
+* **installer** (*installer.exe* on Windows) – The installer, which you run from the unpacked folder
+* **release-manifest.yaml** – Every image, chart, and tool of the release, listed by digest or checksum
+* **charts** – The Helm charts of the release
+* **artifacts** – The installer-helmfile package
+* **downloads** – The command-line tools for your operating system: *helm*, *helmfile*, *helm-diff*, *mxpc-cli*, *mx-pclm-cli*, and *kubectl*
+* **README.md** – The installation steps, including the steps for air-gapped installations
+* **SHA256SUMS** – The checksums of all the files in the bundle
+
+The installer uses the tools from the bundle, including *kubectl*, so the installation host does not need these tools. The installer installs every image by the digest listed in *release-manifest.yaml*.
+
+To perform an air-gapped installation with the release bundle, perform the following steps:
+
+1. Download the release bundle for your operating system from the [Private Mendix Platform Download Portal](/private-mendix-platform/download-portal/), and unzip it to a local folder.
+2. In the unzipped folder, verify the files by running the following command: `sha256sum -c SHA256SUMS`
+3. On a host that can connect to both the Mendix registry and your own registry, sign in to both registries by using `docker login`.
+4. Copy the images of the release into your registry by running the following command from the unzipped folder:
+
+    ```text
+    ./installer mirror-images --to <myprivate.registry.com>
+    ```
+
+    Each image is copied unchanged to `<myprivate.registry.com>/<repository path>:<version>`. After copying, the installer checks that each image in your registry has the digest listed in *release-manifest.yaml*, and stops with an error if an image is missing or different. You can use the following options:
+
+    * `--list` – Only prints the images and their destinations, without copying
+    * `--skip` – Leaves out the specified components, for example, `--skip a,b`
+    * `--overwrite` – Replaces a destination tag that already holds a different digest
+
+5. On the installation host, set the image registry in your installer configuration file to your registry.
+6. Run the installer from the unzipped folder: `./installer apply-config -f <your configuration file>`
+
+You must still provide your own PostgreSQL database, as for other installation types.
+
+## Image Migration for Private Mendix Platform 2.8 and Older {#image-migration-28}
 
 The 2.8.0 release of Private Mendix Platform requires some manual steps to migrate images from various sources to the customer's air-gapped container registry:
 
