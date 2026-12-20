@@ -13,7 +13,7 @@ This document describes how you can migrate artifacts (images and charts), in or
 * [Install Private Mendix Platform in GUI Mode](/private-mendix-platform/interactive-installation/)
 * [Install Private Mendix Platform with Helmfile](/private-mendix-platform/helmfile-installation/)
 
-For Private Mendix Platform 2.9.0 and newer, use the release bundle, as described in [Air-Gapped Installation with the Release Bundle](#release-bundle). For version 2.8.x and older, see [Image Migration for Private Mendix Platform 2.8 and Older](#image-migration-28).
+For Private Mendix Platform 2.9.0 and newer, Mendix recommends the release bundle, as described in [Air-Gapped Installation with the Release Bundle](#release-bundle). You can also copy the images with your own tools, as described in [Image Migration with Your Own Tools](#image-migration-28). For version 2.8.x and older, that is the only way.
 
 ## Air-Gapped Installation with the Release Bundle (Version 2.9.0 and Newer) {#release-bundle}
 
@@ -51,9 +51,13 @@ To perform an air-gapped installation with the release bundle, perform the follo
 
 You must still provide your own PostgreSQL database, as for other installation types.
 
-## Image Migration for Private Mendix Platform 2.8 and Older {#image-migration-28}
+## Image Migration with Your Own Tools {#image-migration-28}
 
-The 2.8.0 release of Private Mendix Platform requires some manual steps to migrate images from various sources to the customer's air-gapped container registry:
+The steps in this section copy the images with your own tools. They are the only way for version 2.8.x and older.
+
+For version 2.9.0 and newer, the installer installs the images by the digests listed in *release-manifest.yaml*, also from your own registry. Each copy in your registry must therefore keep the digest of the original image: copy each image with all its platforms and without changes, for example with `installer mirror-images`, `oras cp`, or `crane copy`. A copy made with `docker pull` and `docker push`, or loaded from an image archive, has a different digest, and the pods cannot pull it.
+
+For version 2.8.x and older, Private Mendix Platform requires some manual steps to migrate images from various sources to the customer's air-gapped container registry:
 
 * Some platform component images are provided as tarballs in one of the following ways:
 

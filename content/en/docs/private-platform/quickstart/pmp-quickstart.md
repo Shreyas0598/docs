@@ -32,7 +32,7 @@ Before you start the installation, download the required files by performing the
 
 ## Optional: Initializing the Installation for Air-Gapped Environments
 
-For Private Mendix Platform 2.9.0 and newer, copy the images into your registry with `installer mirror-images` from the release bundle, as described in [Air-Gapped Installation with the Release Bundle](/private-mendix-platform/air-gapped-installation/#release-bundle). The following steps apply to version 2.8.x and older.
+For Private Mendix Platform 2.9.0 and newer, Mendix recommends copying the images into your registry with `installer mirror-images` from the release bundle, as described in [Air-Gapped Installation with the Release Bundle](/private-mendix-platform/air-gapped-installation/#release-bundle). If you copy the images with your own tools, each copy must keep the digest of the original image, as described in [Image Migration with Your Own Tools](/private-mendix-platform/air-gapped-installation/#image-migration-28). The following steps apply to version 2.8.x and older.
 
 If your clusters can connect to a public registry with a passable network, skip to the next section, otherwise initialize the installation by performing the following steps:
 
