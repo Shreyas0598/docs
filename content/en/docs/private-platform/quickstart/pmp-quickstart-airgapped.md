@@ -13,51 +13,11 @@ This document describes how you can migrate artifacts (images and charts), in or
 * [Install Private Mendix Platform in GUI Mode](/private-mendix-platform/interactive-installation/)
 * [Install Private Mendix Platform with Helmfile](/private-mendix-platform/helmfile-installation/)
 
-For Private Mendix Platform 2.9.0 and newer, Mendix recommends the release bundle, as described in [Air-Gapped Installation with the Release Bundle](#release-bundle). You can also copy the images with your own tools, as described in [Image Migration with Your Own Tools](#image-migration-28). For version 2.8.x and older, that is the only way.
+The steps in this document apply to version 2.8.0 and newer. Starting with version 2.9.0, the installer references every image by its version tag, also in your own registry, so you can copy the images by tag with the tools you use today. The installer zip file also contains *release-manifest.yaml*, which lists every image, chart, and tool of the release.
 
-## Air-Gapped Installation with the Release Bundle (Version 2.9.0 and Newer) {#release-bundle}
+## Image Migration for Private Mendix Platform 
 
-Starting with version 2.9.0, each release is available as one release bundle per operating system, named *pmp-x.x.x-os-amd64.zip*, where `x.x.x` is the version number and `os` is `linux`, `darwin` (macOS), or `windows`. The release bundle contains the following files:
-
-* **installer** (*installer.exe* on Windows) – The installer, which you run from the unpacked folder
-* **release-manifest.yaml** – Every image, chart, and tool of the release, listed by digest or checksum
-* **charts** – The Helm charts of the release
-* **artifacts** – The installer-helmfile package
-* **downloads** – The command-line tools for your operating system: *helm*, *helmfile*, *helm-diff*, *mxpc-cli*, *mx-pclm-cli*, and *kubectl*
-* **README.md** – The installation steps, including the steps for air-gapped installations
-* **SHA256SUMS** – The checksums of all the files in the bundle
-
-The installer uses the tools from the bundle, including *kubectl*, so the installation host does not need these tools. The installer installs every image by the digest listed in *release-manifest.yaml*.
-
-To perform an air-gapped installation with the release bundle, perform the following steps:
-
-1. In the [Private Mendix Platform Download Portal](/private-mendix-platform/download-portal/), open the details of the release version. Download the release bundle for your operating system (*pmp-x.x.x-os-amd64.zip*, where `x.x.x` is the version number), and unzip it to a local folder. The main download button of the version gives the installer zip file, not the bundle.
-2. In the unzipped folder, verify the files by running the following command: `sha256sum -c SHA256SUMS`
-3. On a host that can connect to both the Mendix registry and your own registry, sign in to both registries by using `docker login`.
-4. Copy the images of the release into your registry by running the following command from the unzipped folder:
-
-    ```text
-    ./installer mirror-images --to <myprivate.registry.com>
-    ```
-
-    Each image is copied unchanged to `<myprivate.registry.com>/<repository path>:<version>`. After copying, the installer checks that each image in your registry has the digest listed in *release-manifest.yaml*, and stops with an error if an image is missing or different. You can use the following options:
-
-    * `--list` – Only prints the images and their destinations, without copying
-    * `--skip` – Leaves out the specified components, for example, `--skip a,b`
-    * `--overwrite` – Replaces a destination tag that already holds a different digest
-
-5. On the installation host, set the image registry in your installer configuration file to your registry.
-6. Run the installer from the unzipped folder: `./installer apply-config -f <your configuration file>`
-
-You must still provide your own PostgreSQL database, as for other installation types.
-
-## Image Migration with Your Own Tools {#image-migration-28}
-
-The steps in this section copy the images with your own tools. They are the only way for version 2.8.x and older.
-
-For version 2.9.0 and newer, the installer installs the images by the digests listed in *release-manifest.yaml*, also from your own registry. Each copy in your registry must therefore keep the digest of the original image: copy each image with all its platforms and without changes, for example with `installer mirror-images`, `oras cp`, or `crane copy`. A copy made with `docker pull` and `docker push`, or loaded from an image archive, has a different digest, and the pods cannot pull it.
-
-For version 2.8.x and older, Private Mendix Platform requires some manual steps to migrate images from various sources to the customer's air-gapped container registry:
+The 2.8.0 release of Private Mendix Platform requires some manual steps to migrate images from various sources to the customer's air-gapped container registry:
 
 * Some platform component images are provided as tarballs in one of the following ways:
 
